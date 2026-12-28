@@ -7,7 +7,7 @@ if (media('(forced-colors:active)') || media('(prefers-contrast:more)') || media
 const root = document.documentElement, boton = document.querySelector('.pausa'), lienzo = document.createElement('canvas');
 const gl = lienzo.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'low-power'});
 if (!gl) return;
-const MAX = 16;
+const MAX = 20;
 
 const VS = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
@@ -83,7 +83,7 @@ function letras() {
 let tapas = [], ancho = 0, alto = 0, escala = Math.min(devicePixelRatio || 1, 1.5);
 function medir() {
   ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
-  tapas = [...document.querySelectorAll('.hero > div,.foto,h2,.panes,.repo,.sesion')].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + scrollY + r.height / 2, r.width / 2, r.height / 2]; });
+  tapas = [...document.querySelectorAll('h2,.ventana,.repo,.espera,footer,.atajos')].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + scrollY + r.height / 2, r.width / 2, r.height / 2]; });
   const w = Math.round(ancho * escala), h = Math.round(alto * escala);
   if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
 }
@@ -121,6 +121,7 @@ function pausar(si) {
   pausado = si; previo = suma = cuadros = 0; if (si) encendido = 1;
   boton.querySelector('span').textContent = si ? 'Reanudar animación' : 'Pausar animación';
   boton.classList.toggle('parada', si); pedir();
+  if (si) dispatchEvent(new Event('pausa'));
 }
 document.fonts.load('600 56px "Geist Mono"').catch(() => {}).then(() => {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());

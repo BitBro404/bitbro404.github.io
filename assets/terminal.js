@@ -6,6 +6,8 @@ const ORDENES = {
   herramientas: 'lenguajes y herramientas',
   repos: 'lista los repositorios',
   abrir: 'abrir <repo>: abre su código en GitHub',
+  log: 'mis últimos commits',
+  clima: 'ciudad y clima de la barra',
   contacto: 'GitHub, LinkedIn y correo',
   clear: 'limpia la pantalla',
 };
@@ -20,6 +22,8 @@ function ejecutar(entrada, datos) {
     case 'herramientas': return {lineas: [{t: datos.herramientas.join('  ')}]};
     case 'repos': return {lineas: datos.repos.map(r => ({t: r.nombre, d: r.texto, url: r.url}))};
     case 'contacto': return {lineas: datos.contacto.map(c => ({t: c.nombre, url: c.url}))};
+    case 'log': return {lineas: datos.log.length ? datos.log : [{t: 'log: GitHub no ha respondido todavía.'}]};
+    case 'clima': return {lineas: [{t: datos.clima}]};
     case 'clear': return {lineas: [], limpiar: true};
     case 'abrir': {
       if (!arg) return {lineas: [{t: 'abrir: falta el repositorio. Prueba «abrir krystal».'}]};
@@ -45,9 +49,12 @@ else {
   const $ = s => document.querySelector(s), todos = s => [...document.querySelectorAll(s)];
   const datos = {
     nombre: $('h1').textContent, bio: $('.bio').textContent,
-    herramientas: todos('.pan h3').map(e => e.textContent),
+    herramientas: todos('#herramientas .pan h3').map(e => e.textContent),
     contacto: todos('.links a').map(a => ({nombre: a.textContent.trim(), url: a.href})),
     repos: todos('.repo').map(r => ({nombre: r.querySelector('h3').textContent, texto: r.querySelector('p').textContent, url: r.querySelector('a').href})),
+    // Llegan más tarde: se leen al pedirlos
+    get log() { return todos('.historial li').map(l => ({t: l.querySelector('a').textContent, d: `${l.querySelector('.msj').textContent} (${l.querySelector('time').textContent})`, url: l.querySelector('a').href})); },
+    get clima() { return $('.lugar .dato').textContent; },
   };
   const forma = $('.prompt'), campo = forma.querySelector('input'), salida = $('.salida');
   const historial = []; let pos = 0;
@@ -86,8 +93,4 @@ else {
 
   const foto = $('.foto');
   foto.addEventListener('click', () => foto.setAttribute('aria-pressed', foto.getAttribute('aria-pressed') !== 'true'));
-
-  const hora = $('.hora'), reloj = new Intl.DateTimeFormat('es-CO', {timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hour12: false});
-  const poner = () => { hora.textContent = reloj.format(new Date()); setTimeout(poner, 60000 - Date.now() % 60000); };
-  poner();
 }

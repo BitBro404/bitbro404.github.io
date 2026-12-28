@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {ejecutar, completar} = require('../assets/terminal.js');
 const G = 'https://github.com/BitBro404/';
-const datos = {nombre: 'Luis', bio: 'Bio', herramientas: ['Python', 'Rust'], contacto: [{nombre: 'GitHub', url: G}],
+const datos = {log: [], clima: 'Riohacha 31° soleado', nombre: 'Luis', bio: 'Bio', herramientas: ['Python', 'Rust'], contacto: [{nombre: 'GitHub', url: G}],
   repos: [{nombre: 'Isla Dinámica', texto: 'a', url: G + 'dinamic-island'}, {nombre: 'Flujo Dev TDD', texto: 'b', url: G + 'TDD-skill'}, {nombre: 'Krystal', texto: 'c', url: G + 'Krystal'}]};
 
 test('abrir encuentra por nombre, sin tildes, por slug y por prefijo', () => {
@@ -18,6 +18,11 @@ test('órdenes', () => {
   assert.ok(ejecutar('clear', datos).limpiar);
   assert.deepEqual(ejecutar('   ', datos).lineas, []);
   assert.match(ejecutar('constructor', datos).lineas[0].t, /no encontrada/);
+});
+test('log y clima', () => {
+  assert.match(ejecutar('log', datos).lineas[0].t, /no ha respondido/);
+  assert.equal(ejecutar('log', {...datos, log: [{t: 'abc', d: 'x', url: G}]}).lineas[0].t, 'abc');
+  assert.equal(ejecutar('clima', datos).lineas[0].t, 'Riohacha 31° soleado');
 });
 test('Tab completa órdenes y repos', () => {
   assert.equal(completar('he', datos), 'help'); // antes que «herramientas»
