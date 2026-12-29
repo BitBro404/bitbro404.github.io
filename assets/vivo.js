@@ -52,6 +52,9 @@ const foto = new Image();
 foto.onload = () => { $('.foto img').src = $('.cv img').src = foto.src; };
 foto.src = 'https://avatars.githubusercontent.com/u/209288003?s=460';
 
+/* Open to work: la casilla «Available for hire» de GitHub (Settings, Public profile) */
+pedir('https://api.github.com/users/BitBro404').then(u => { if (!u.hireable) throw 0; $('.dispo').classList.add('si'); }).catch(() => { $('.dispo').hidden = true; });
+
 /* Ciudad, clima y hora */
 const lugar = $('.lugar'), hora = $('.hora'), dialogo = $('#ubicacion'), aviso = $('.aviso'), volver = $('.volver');
 let sitio = RIOHACHA;

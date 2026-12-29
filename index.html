@@ -41,6 +41,9 @@ header.w{padding-top:clamp(2.5rem,5vw,4rem)}
 h1{font-size:clamp(2.3rem,6.6vw,5rem);letter-spacing:-.065em;line-height:1.02;margin-top:1.4rem;color:#d9ffe8;
   text-shadow:0 0 .03em #b6ffd6,0 0 .16em rgb(77 255 154/.6),0 0 .55em rgb(47 230 128/.38)}
 .cursor{display:inline-block;width:.52em;height:.78em;margin-left:.14em;background:var(--fosforo);box-shadow:0 0 .3em rgb(77 255 154/.6);vertical-align:-.04em}
+/* Reserva su sitio hasta que GitHub responde; vivo.js lo muestra o lo quita */
+.dispo{visibility:hidden;width:fit-content;margin-top:1.4rem;padding:.3rem .8rem;border:1px solid var(--ambar);border-radius:.3rem;color:var(--ambar);font-weight:600} .dispo.si{visibility:visible}
+.dispo::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.7em;border-radius:50%;background:var(--fosforo);box-shadow:0 0 .7em var(--fosforo)} .dispo .tenue{font-weight:400}
 .bio{font-size:clamp(1rem,1.5vw,1.15rem);max-width:52ch;margin-block:1.6rem 2rem}
 .links{display:flex;flex-wrap:wrap;gap:.9rem}
 .tecla{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;padding:.4rem 1rem;font:inherit;font-weight:500;text-decoration:none;cursor:pointer;
@@ -212,6 +215,7 @@ dialog p{margin-block:1rem} dialog .aviso{color:var(--ambar);min-height:1.65em}
     <div>
       <p class="orden1" aria-hidden="true"><span class="ps" aria-hidden="true">luis@bitbro404<b>:~$</b> </span>whoami</p>
       <h1 class="bloque titular">Luis José <br>Pichón Gómez<span class="cursor" aria-hidden="true"></span></h1>
+      <p class="dispo bloque">Open to work<span class="tenue">, disponible</span></p>
       <p class="bio bloque">Ingeniero de sistemas, desarrollador full stack y entusiasta de Linux en Riohacha, La Guajira. Creo aplicaciones web, software de escritorio y skills para agentes de IA.</p>
       <div class="links bloque"><a class="tecla" href="https://github.com/BitBro404"><svg class="ic" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a><a class="tecla" href="https://www.linkedin.com/in/luis-pg"><svg class="ic" aria-hidden="true"><use href="#linkedin"/></svg><span>LinkedIn</span></a><a class="tecla" href="mailto:lpichon63@hotmail.com"><svg class="ic" aria-hidden="true"><use href="#correo"/></svg><span>Correo</span></a><a class="tecla bajar" href="assets/cv.pdf" download="CV_LuisP.pdf"><svg class="ic" aria-hidden="true"><use href="#bajar"/></svg><span>Descargar CV</span></a></div>
     </div>
