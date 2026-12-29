@@ -9,10 +9,11 @@ const ORDENES = {
   log: 'mis últimos commits',
   clima: 'ciudad y clima de la barra',
   contacto: 'GitHub, LinkedIn y correo',
+  cv: 'descarga mi CV en PDF',
   clear: 'limpia la pantalla',
 };
 
-// Devuelve {lineas: [{t, d?, url?}], abrir?, limpiar?}
+// Devuelve {lineas: [{t, d?, url?}], abrir?, cv?, limpiar?}
 function ejecutar(entrada, datos) {
   const [orden = '', ...resto] = entrada.trim().split(/\s+/), arg = limpio(resto.join(''));
   switch (orden.toLowerCase()) {
@@ -24,6 +25,7 @@ function ejecutar(entrada, datos) {
     case 'contacto': return {lineas: datos.contacto.map(c => ({t: c.nombre, url: c.url}))};
     case 'log': return {lineas: datos.log.length ? datos.log : [{t: 'log: GitHub no ha respondido todavía.'}]};
     case 'clima': return {lineas: [{t: datos.clima}]};
+    case 'cv': return {lineas: [{t: 'Elige «Guardar como PDF» en la ventana de impresión.'}], cv: true};
     case 'clear': return {lineas: [], limpiar: true};
     case 'abrir': {
       if (!arg) return {lineas: [{t: 'abrir: falta el repositorio. Prueba «abrir krystal».'}]};
@@ -60,6 +62,16 @@ else {
   const historial = []; let pos = 0;
   const nodo = (tag, clase, texto) => { const e = document.createElement(tag); e.className = clase; e.textContent = texto; return e; };
 
+  // El CV es la hoja de impresión de la página (.cv). Espera la foto de GitHub 3 s como mucho.
+  async function descargarCV() {
+    await Promise.race([window.fotoLista, new Promise(r => setTimeout(r, 3000))]);
+    const titulo = document.title;
+    addEventListener('afterprint', () => { document.title = titulo; }, {once: true});
+    document.title = 'CV Luis José Pichón Gómez'; // nombre que propone el navegador para el archivo
+    print();
+  }
+  $('.bajar').addEventListener('click', descargarCV);
+
   function lanzar(entrada) {
     const r = ejecutar(entrada, datos);
     if (entrada.trim()) { historial.push(entrada); }
@@ -75,6 +87,7 @@ else {
     }
     salida.append(bloque);
     if (r.abrir) window.open(r.abrir, '_blank', 'noopener');
+    if (r.cv) descargarCV();
     forma.scrollIntoView({block: 'nearest'});
   }
   forma.addEventListener('submit', e => { e.preventDefault(); lanzar(campo.value); campo.value = ''; });

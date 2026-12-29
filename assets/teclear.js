@@ -76,6 +76,6 @@ for (const el of document.querySelectorAll('[data-teclea]')) {
   for (const ev of ['focusin', 'pointerdown']) el.addEventListener(ev, () => completar(s), {once: true});
 }
 function todo() { ojo.disconnect(); secciones.forEach(completar); root.classList.remove('teclea'); }
-addEventListener('pausa', todo); addEventListener('beforeprint', todo);
+addEventListener('pausa', todo);
 matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', e => { if (e.matches) todo(); });
 })();

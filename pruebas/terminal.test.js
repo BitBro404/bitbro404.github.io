@@ -31,3 +31,9 @@ test('Tab completa órdenes y repos', () => {
   assert.equal(completar('abrir isla', datos), 'abrir Isla Dinámica');
   assert.equal(completar('', datos), null); assert.equal(completar('zz', datos), null);
 });
+
+test('cv pide el documento y se completa con Tab', () => {
+  assert.equal(ejecutar('cv', datos).cv, true);
+  assert.equal(completar('cv', datos), 'cv');
+  assert.ok(ejecutar('help', datos).lineas.some(l => l.t === 'cv'));
+});
