@@ -49,8 +49,8 @@ const pedir = async url => { const r = await fetch(url, {signal: AbortSignal.tim
 
 /* Foto: la actual de GitHub; si no llega, sigue la copia local */
 const foto = new Image();
+foto.onload = () => { $('.foto img').src = $('.cv img').src = foto.src; };
 foto.src = 'https://avatars.githubusercontent.com/u/209288003?s=460';
-window.fotoLista = foto.decode().then(() => Promise.all(['.foto img', '.cv img'].map(s => { $(s).src = foto.src; return $(s).decode(); }))).catch(() => {});
 
 /* Ciudad, clima y hora */
 const lugar = $('.lugar'), hora = $('.hora'), dialogo = $('#ubicacion'), aviso = $('.aviso'), volver = $('.volver');

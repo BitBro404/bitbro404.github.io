@@ -25,7 +25,7 @@ function ejecutar(entrada, datos) {
     case 'contacto': return {lineas: datos.contacto.map(c => ({t: c.nombre, url: c.url}))};
     case 'log': return {lineas: datos.log.length ? datos.log : [{t: 'log: GitHub no ha respondido todavía.'}]};
     case 'clima': return {lineas: [{t: datos.clima}]};
-    case 'cv': return {lineas: [{t: 'Elige «Guardar como PDF» en la ventana de impresión.'}], cv: true};
+    case 'cv': return {lineas: [{t: 'Descargando mi CV en PDF.'}], cv: true};
     case 'clear': return {lineas: [], limpiar: true};
     case 'abrir': {
       if (!arg) return {lineas: [{t: 'abrir: falta el repositorio. Prueba «abrir krystal».'}]};
@@ -52,7 +52,7 @@ else {
   const datos = {
     nombre: $('h1').textContent, bio: $('.bio').textContent,
     herramientas: todos('#herramientas .pan h3').map(e => e.textContent),
-    contacto: todos('.links a').map(a => ({nombre: a.textContent.trim(), url: a.href})),
+    contacto: todos('.links a:not(.bajar)').map(a => ({nombre: a.textContent.trim(), url: a.href})),
     repos: todos('.repo').map(r => ({nombre: r.querySelector('h3').textContent, texto: r.querySelector('p').textContent, url: r.querySelector('a').href})),
     // Llegan más tarde: se leen al pedirlos
     get log() { return todos('.historial li').map(l => ({t: l.querySelector('a').textContent, d: `${l.querySelector('.msj').textContent} (${l.querySelector('time').textContent})`, url: l.querySelector('a').href})); },
@@ -61,16 +61,6 @@ else {
   const forma = $('.prompt'), campo = forma.querySelector('input'), salida = $('.salida');
   const historial = []; let pos = 0;
   const nodo = (tag, clase, texto) => { const e = document.createElement(tag); e.className = clase; e.textContent = texto; return e; };
-
-  // El CV es la hoja de impresión de la página (.cv). Espera la foto de GitHub 3 s como mucho.
-  async function descargarCV() {
-    await Promise.race([window.fotoLista, new Promise(r => setTimeout(r, 3000))]);
-    const titulo = document.title;
-    addEventListener('afterprint', () => { document.title = titulo; }, {once: true});
-    document.title = 'CV Luis José Pichón Gómez'; // nombre que propone el navegador para el archivo
-    print();
-  }
-  $('.bajar').addEventListener('click', descargarCV);
 
   function lanzar(entrada) {
     const r = ejecutar(entrada, datos);
@@ -87,7 +77,7 @@ else {
     }
     salida.append(bloque);
     if (r.abrir) window.open(r.abrir, '_blank', 'noopener');
-    if (r.cv) descargarCV();
+    if (r.cv) $('.bajar').click();
     forma.scrollIntoView({block: 'nearest'});
   }
   forma.addEventListener('submit', e => { e.preventDefault(); lanzar(campo.value); campo.value = ''; });
