@@ -55,7 +55,7 @@ else {
     contacto: todos('.links a:not(.bajar)').map(a => ({nombre: a.textContent.trim(), url: a.href})),
     repos: todos('.repo').map(r => ({nombre: r.querySelector('h3').textContent, texto: r.querySelector('p').textContent, url: r.querySelector('a').href})),
     // Llegan más tarde: se leen al pedirlos
-    get log() { return todos('.historial li').map(l => ({t: l.querySelector('a').textContent, d: `${l.querySelector('.msj').textContent} (${l.querySelector('time').textContent})`, url: l.querySelector('a').href})); },
+    get log() { return todos('.historial li').map(l => ({t: l.querySelector('a').textContent, d: `${l.querySelector('.clave').textContent} (${l.querySelector('time').textContent})`, url: l.querySelector('a').href})); },
     get clima() { return $('.lugar .dato').textContent; },
   };
   const forma = $('.prompt'), campo = forma.querySelector('input'), salida = $('.salida');

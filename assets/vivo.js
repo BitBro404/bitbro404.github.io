@@ -29,7 +29,7 @@ const juntar = (items, delFork) => [...items, ...delFork.filter(i => i.author?.l
 // Respuesta de GitHub → {commits, actual, dias}. Fuera quedan las fusiones y lo que no sea de BitBro404.
 function resumir(items, ahora, nDias = 30) {
   const commits = items.filter(i => i.parents.length < 2 && i.html_url.startsWith(PROPIO)).map(i => ({
-    sha: i.sha.slice(0, 7), url: i.html_url, repo: i.repository.name, fecha: i.commit.author.date, mensaje: i.commit.message.split('\n')[0],
+    url: i.html_url, repo: i.repository.name, fecha: i.commit.author.date, mensaje: i.commit.message.split('\n')[0],
   }));
   const cuenta = {};
   for (const c of commits) { const d = diaDe(new Date(c.fecha)); cuenta[d] = (cuenta[d] || 0) + 1; }
@@ -129,8 +129,8 @@ commits().then(r => {
   $('.eje').replaceChildren(nodo('span', '', corto(r.dias[0].dia)), nodo('span', '', 'hoy'));
 
   $('.historial').replaceChildren(...r.commits.map(c => {
-    const li = nodo('li'), t = nodo('time', 'tenue', hace(c.fecha, ahora)); t.dateTime = c.fecha;
-    li.append(enlace(c.url, c.sha), nodo('span', 'msj', c.mensaje), nodo('span', 'clave', c.repo), t); return li;
+    const li = nodo('li'), m = enlace(c.url, c.mensaje), t = nodo('time', 'tenue', hace(c.fecha, ahora)); m.className = 'msj'; t.dateTime = c.fecha;
+    li.append(nodo('span', 'clave', c.repo), m, t); return li;
   }));
   $('.registro').classList.add('lleno');
 }).catch(() => { $('.espera').textContent = 'GitHub no responde ahora mismo. '; $('.espera').append(enlace('https://github.com/BitBro404', 'Ver mi actividad en GitHub')); });

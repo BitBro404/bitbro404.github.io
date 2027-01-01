@@ -15,7 +15,7 @@ test('proyecto actual: ni portafolio, ni perfil, ni fusiones, ni repos ajenos', 
     c('dinamic-island', '2026-12-28T15:00:00Z')], AHORA);
   assert.equal(r.actual, 'dinamic-island');
   assert.deepEqual(r.commits.map(x => x.repo), ['bitbro404.github.io', 'BitBro404', 'dinamic-island']);
-  assert.equal(r.commits[0].mensaje, 'Título'); assert.equal(r.commits[0].sha, 'abcdef0');
+  assert.equal(r.commits[0].mensaje, 'Título');
 });
 test('los commits del fork: solo los míos y en su sitio por fecha', () => {
   const delFork = (date, author) => ({...c('dinamic-island-android', date), repository: undefined, author});
