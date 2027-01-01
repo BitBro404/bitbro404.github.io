@@ -1,6 +1,6 @@
 // node --test pruebas/
 const test = require('node:test'), assert = require('node:assert/strict');
-const {redondear, cielo, resumir, hace} = require('../assets/vivo.js');
+const {redondear, cielo, juntar, resumir, hace} = require('../assets/vivo.js');
 const c = (repo, date, o = {}) => ({sha: 'abcdef0123456', parents: [1], html_url: `https://github.com/BitBro404/${repo}/commit/abc`, repository: {name: repo}, commit: {message: 'Título\n\ncuerpo', author: {date}}, ...o});
 const AHORA = Date.parse('2026-12-28T20:00:00Z');
 
@@ -16,6 +16,12 @@ test('proyecto actual: ni portafolio, ni perfil, ni fusiones, ni repos ajenos', 
   assert.equal(r.actual, 'dinamic-island');
   assert.deepEqual(r.commits.map(x => x.repo), ['bitbro404.github.io', 'BitBro404', 'dinamic-island']);
   assert.equal(r.commits[0].mensaje, 'Título'); assert.equal(r.commits[0].sha, 'abcdef0');
+});
+test('los commits del fork: solo los míos y en su sitio por fecha', () => {
+  const delFork = (date, author) => ({...c('dinamic-island-android', date), repository: undefined, author});
+  const r = resumir(juntar([c('a', '2026-12-28T12:00:00-05:00'), c('b', '2026-12-28T10:00:00-05:00')],
+    [delFork('2026-12-28T16:00:00Z', {login: 'BitBro404'}), delFork('2026-12-28T18:00:00Z', {login: 'D4vidDf'}), delFork('2026-12-28T18:30:00Z', null)]), AHORA);
+  assert.deepEqual(r.commits.map(x => x.repo), ['a', 'dinamic-island-android', 'b']);
 });
 test('días según la hora de Colombia', () => {
   const r = resumir([c('a', '2026-12-28T03:00:00Z'), c('a', '2026-12-28T06:00:00Z'), c('a', '2026-10-01T06:00:00Z')], AHORA, 3);

@@ -2,7 +2,7 @@
 // Cada bloque falla por separado; sin red queda el contenido del HTML.
 (() => {
 const RIOHACHA = {ciudad: 'Riohacha', lat: 11.54, lon: -72.91, zona: 'America/Bogota'};
-const PROPIO = 'https://github.com/BitBro404/', SIN_CONTAR = ['bitbro404.github.io', 'BitBro404'];
+const PROPIO = 'https://github.com/BitBro404/', SIN_CONTAR = ['bitbro404.github.io', 'BitBro404'], FORK = 'dinamic-island-android';
 
 // Un decimal son unos 11 km: basta para el clima y no señala una casa
 const redondear = n => Math.round(n * 10) / 10;
@@ -22,6 +22,10 @@ function cielo(codigo, dia) {
 
 const diaDe = fecha => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Bogota'}).format(fecha);
 
+// La búsqueda de GitHub omite los forks: sus commits llegan aparte, mezclados con los del proyecto original
+const juntar = (items, delFork) => [...items, ...delFork.filter(i => i.author?.login === 'BitBro404').map(i => ({...i, repository: {name: FORK}}))]
+  .sort((a, b) => new Date(b.commit.author.date) - new Date(a.commit.author.date));
+
 // Respuesta de GitHub → {commits, actual, dias}. Fuera quedan las fusiones y lo que no sea de BitBro404.
 function resumir(items, ahora, nDias = 30) {
   const commits = items.filter(i => i.parents.length < 2 && i.html_url.startsWith(PROPIO)).map(i => ({
@@ -40,7 +44,7 @@ function hace(fecha, ahora) {
   return 'ahora mismo';
 }
 
-if (typeof module !== 'undefined') { module.exports = {redondear, cielo, resumir, hace}; return; }
+if (typeof module !== 'undefined') { module.exports = {redondear, cielo, juntar, resumir, hace}; return; }
 
 const $ = s => document.querySelector(s);
 const nodo = (tag, clase, texto = '') => { const e = document.createElement(tag); if (clase) e.className = clase; e.textContent = texto; return e; };
@@ -97,10 +101,13 @@ if (!('closedBy' in HTMLDialogElement.prototype)) dialogo.addEventListener('clic
 
 /* Commits. Guardados 10 minutos en la pestaña: GitHub admite 10 consultas por minuto */
 async function commits() {
-  const CLAVE = 'commits-v1';
+  const CLAVE = 'commits-v2';
   try { const g = JSON.parse(sessionStorage.getItem(CLAVE)); if (g && Date.now() - g.t < 6e5) return g.r; } catch { /* sin caché */ }
-  const d = await pedir('https://api.github.com/search/commits?q=user:BitBro404+author:BitBro404&sort=author-date&order=desc&per_page=100');
-  const r = resumir(d.items, Date.now());
+  const [d, delFork] = await Promise.all([
+    pedir('https://api.github.com/search/commits?q=user:BitBro404+author:BitBro404&sort=author-date&order=desc&per_page=100'),
+    pedir(`https://api.github.com/repos/BitBro404/${FORK}/commits?per_page=100`).catch(() => []),
+  ]);
+  const r = resumir(juntar(d.items, delFork), Date.now());
   try { sessionStorage.setItem(CLAVE, JSON.stringify({t: Date.now(), r})); } catch { /* sin caché */ }
   return r;
 }
