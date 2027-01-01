@@ -3,6 +3,7 @@ const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 const ORDENES = {
   help: 'muestra esta ayuda',
   whoami: 'quién soy',
+  'sobre-mi': 'mi historia y lo que me gusta',
   herramientas: 'lenguajes y herramientas',
   repos: 'lista los repositorios',
   abrir: 'abrir <repo>: abre su código en GitHub',
@@ -20,6 +21,7 @@ function ejecutar(entrada, datos) {
     case '': return {lineas: []};
     case 'help': return {lineas: Object.entries(ORDENES).map(([t, d]) => ({t, d}))};
     case 'whoami': return {lineas: [{t: datos.nombre}, {t: datos.bio}]};
+    case 'sobre-mi': return {lineas: datos.sobreMi};
     case 'herramientas': return {lineas: [{t: datos.herramientas.join('  ')}]};
     case 'repos': return {lineas: datos.repos.map(r => ({t: r.nombre, d: r.texto, url: r.url}))};
     case 'contacto': return {lineas: datos.contacto.map(c => ({t: c.nombre, url: c.url}))};
@@ -51,6 +53,7 @@ else {
   const $ = s => document.querySelector(s), todos = s => [...document.querySelectorAll(s)];
   const datos = {
     nombre: $('h1').textContent, bio: $('.bio').textContent,
+    sobreMi: todos('#sobre-mi :is(.pan p,dt)').map(e => e.matches('dt') ? {t: e.textContent, d: e.nextElementSibling.textContent} : {t: e.textContent}),
     herramientas: todos('#herramientas .pan h3').map(e => e.textContent),
     contacto: todos('.links a:not(.bajar)').map(a => ({nombre: a.textContent.trim(), url: a.href})),
     repos: todos('.repo').map(r => ({nombre: r.querySelector('h3').textContent, texto: r.querySelector('p').textContent, url: r.querySelector('a').href})),
