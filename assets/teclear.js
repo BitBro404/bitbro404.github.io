@@ -12,6 +12,9 @@ function escribir(el, porSegundo, fin = () => {}) {
   const trozos = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const n = w.currentNode, p = n.parentElement;
+    // Un bloque dentro de otro escribe lo suyo: si lo hicieran los dos, el texto quedaría cortado
+    const b = p.closest('.bloque');
+    if (b && b !== el && el.contains(b)) continue;
     // Dentro de flex o grid, partir el texto crearía otra columna
     if (/\S/.test(n.data) && !p.closest('.sr,svg,.ps') && !/flex|grid/.test(getComputedStyle(p).display)) trozos.push({n, t: n.data});
   }
