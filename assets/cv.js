@@ -16,10 +16,11 @@ function ponerFoto(base, jpg, ancho, alto) {
 if (typeof module !== 'undefined') module.exports = {ponerFoto};
 else {
   const boton = document.querySelector('.bajar'), LADO = 460;
-  const traer = async url => { const r = await fetch(url, {signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer', credentials: 'omit'}); if (!r.ok) throw Error(r.status); return r; };
+  const traer = async (url, cache = 'default') => { const r = await fetch(url, {cache, signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer', credentials: 'omit'}); if (!r.ok) throw Error(r.status); return r; };
   async function conFoto() {
     const [base, foto] = await Promise.all([
-      traer(boton.href).then(r => r.arrayBuffer()),
+      // Pregunta al servidor si hay un CV más nuevo que el guardado en caché
+      traer(boton.href, 'no-cache').then(r => r.arrayBuffer()),
       traer('https://avatars.githubusercontent.com/u/209288003?s=460').then(r => r.blob()).then(createImageBitmap)]);
     const c = document.createElement('canvas'); c.width = c.height = LADO;
     c.getContext('2d').drawImage(foto, 0, 0, LADO, LADO);
